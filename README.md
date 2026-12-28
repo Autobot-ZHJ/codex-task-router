@@ -42,3 +42,6 @@ Install [RTK](https://github.com/rtk-ai/rtk) and [Context Mode](https://github.c
 ## Feedback
 
 Report reproducible issues through GitHub Issues. Include the extension version, operating system, CLI version and sanitized logs only. Never attach secrets, private projects or full conversation logs.
+
+## Development
+See [development and release workflow](CONTRIBUTING.md).

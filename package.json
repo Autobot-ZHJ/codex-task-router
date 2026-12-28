@@ -1,0 +1,87 @@
+{
+  "name": "codex-task-router",
+  "displayName": "Codex Task Router — 自动选模",
+  "description": "Local difficulty routing for OpenAI Codex with explicit workspace write approval.",
+  "version": "0.5.1",
+  "publisher": "local-engineering",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:codexTaskRouter.panel",
+    "onCommand:codexTaskRouter.open",
+    "onCommand:codexTaskRouter.log"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexTaskRouter.open",
+        "title": "Codex Router: 打开自动选模面板"
+      },
+      {
+        "command": "codexTaskRouter.review",
+        "title": "Codex Router: 查看 Git 差异"
+      },
+      {
+        "command": "codexTaskRouter.log",
+        "title": "Codex Router: 打开执行日志"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codexTaskRouter",
+          "title": "Codex 路由",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codexTaskRouter": [
+        {
+          "type": "webview",
+          "id": "codexTaskRouter.panel",
+          "name": "AI 任务路由"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex Task Router",
+      "properties": {
+        "codexTaskRouter.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "本地 Python 3 路径"
+        },
+        "codexTaskRouter.codexPath": {
+          "type": "string",
+          "default": "",
+          "description": "Codex 原生 codex.exe 的绝对路径（为空时使用现有 AgentCliRender 安装）。"
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Autobot-ZHJ/codex-task-router.git"
+  },
+  "scripts": {
+    "test": "node --test chats.test.js context-ui.test.js context.test.js core.test.js effort-ui.test.js effort.test.js execution-log.test.js folder-write.test.js multi-write.test.js optimization-ui.test.js optimization.test.js panel.test.js permission.test.js quota.test.js reader-toggle.test.js reader-ui.test.js token-saver.test.js unified-chat-ui.test.js usability.test.js write-confirm.test.js",
+    "package": "python package_vsix.py"
+  }
+}

@@ -1,0 +1,13 @@
+dist/
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+*.bak
+*.before-*
+.codex/
+.vscode/
+*.local.json
+*.local.toml
