@@ -1,0 +1,2 @@
+da61175c679cca80e255d2f9038b1efa836e16b5abc4be8235f5df1e09d2560a  codex-task-router-0.5.1-en-US.vsix
+71a0d0e24e0dfa103cea16d0a758f337931ffb2c4e7554b9a957f91278aa3e48  codex-task-router-0.5.1-zh-CN.vsix
