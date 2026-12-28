@@ -8,7 +8,7 @@ function load(){
  const p=new m.exports.Panel({appendLine(){}},{get:(k,d)=>data[k]??d,update:async(k,v)=>{data[k]=v}});p.view={webview:{postMessage:x=>posts.push(x)}};p.guardBeforeRun=async()=>true;p.refreshQuota=async()=>{};
  return {p,posts,calls,state,html:m.exports.html,readerHtml:m.exports.readerHtml,data};
 }
-function bind(p,mode='read-only'){const id=p.chats.active.id;p.chats.bind(id,fs.realpathSync(__dirname).toLowerCase(),mode,false);p.chats.attachSession(id,ID);p.chats.begin(id,'first question');p.chats.add(id,'assistant','answer','gpt-6-luna','low');return id;}
+function bind(p,mode='read-only'){const id=p.chats.active.id;p.chats.bind(id,require('../src/core').pathKey(fs.realpathSync(__dirname)),mode,false);p.chats.attachSession(id,ID);p.chats.begin(id,'first question');p.chats.add(id,'assistant','answer','gpt-6-luna','low');return id;}
 test('manual compaction preserves session ID and complete transcript, stores only a system marker',async()=>{
  const {p,calls,posts,data}=load(),id=bind(p),original=JSON.stringify(p.chats.active.messages);
  p.refreshContext(id);await p.compactActive(id);
@@ -23,7 +23,7 @@ test('automatic compaction marker detected only during a native run with a new m
 });
 test('no native session, different permission or cross-directory fresh session cannot manually compact',async()=>{
  const {p,calls}=load();assert.equal(p.contextView(p.chats.active).canCompact,false);const id=bind(p);p.chats.setDraft(id,{mode:'workspace-write'});assert.equal(p.contextView(p.chats.active).canCompact,false);await p.compactActive(id);assert.equal(calls.length,0);
- const b=p.chats.create().id;p.chats.bind(b,fs.realpathSync(__dirname).toLowerCase(),'multi-write',false);p.chats.attachSession(b,ID);assert.equal(p.contextView(p.chats.active).canCompact,false);
+ const b=p.chats.create().id;p.chats.bind(b,require('../src/core').pathKey(fs.realpathSync(__dirname)),'multi-write',false);p.chats.attachSession(b,ID);assert.equal(p.contextView(p.chats.active).canCompact,false);
 });
 function webview(markup){
  const script=markup.match(/<script nonce="t">([\s\S]*?)<\/script>/)[1];class El{constructor(){this.children=[];this.value='';this.textContent='';this.checked=false;this.disabled=false;this.hidden=false;this.clientHeight=100;this.scrollHeight=100;this.scrollTop=0}replaceChildren(){this.children=[]}appendChild(x){this.children.push(x)}setAttribute(){}addEventListener(){}}

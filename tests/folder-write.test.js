@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
 const core=require('../src/core'),{ChatStore}=require('../src/chats');
-const route={level:'quick',model:'gpt-6-luna',effort:'low',reason:'local test'},ID='12345678-1234-1234-1234-123456789abc',ROOT=fs.realpathSync(__dirname).toLowerCase();
+const route={level:'quick',model:'gpt-6-luna',effort:'low',reason:'local test'},ID='12345678-1234-1234-1234-123456789abc',ROOT=require('../src/core').pathKey(fs.realpathSync(__dirname));
 test('ordinary folder mode keeps workspace sandbox, never approvals, no user config and skips only git repo requirement',()=>{
  const a=core.chatArgs(route,'folder-write',__dirname,false,null);
  assert.equal(a[a.indexOf('--sandbox')+1],'workspace-write');assert.equal(a[a.indexOf('-a')+1],'never');assert.ok(a.includes('--skip-git-repo-check'));assert.ok(a.includes('--ignore-user-config'));assert.ok(a.includes('sandbox_workspace_write.network_access=false'));assert.ok(!a.includes('danger-full-access'));assert.ok(!core.args(route,'folder-write',__dirname,true).includes('--ignore-user-config'));

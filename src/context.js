@@ -1,4 +1,5 @@
 'use strict';
+const platform=require('./platform');
 // Native Codex context telemetry. Only the current, explicitly identified rollout's
 // structured metadata is used; message text, reasoning and tool output are never returned.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process'),core=require('./core');
@@ -106,7 +107,7 @@ function validateIsolated(c){
  if(Object.values(c.mcp_servers||{}).some(s=>s?.enabled!==false))throw Error('无法安全禁用 MCP，未执行压缩');
 }
 async function compactThread(exe,{root,sessionId,model,spawn=cp.spawn,timeoutMs=120000,signal,onProgress=()=>{}}){
- if(!path.isAbsolute(exe)||path.extname(exe).toLowerCase()!=='.exe'||!path.isAbsolute(root)||!ID.test(sessionId||'')||!knownModels.has(model))throw Error('缺少有效的本地 Codex 会话或模型');
+ if(!platform.executable(exe)||!path.isAbsolute(root)||!ID.test(sessionId||'')||!knownModels.has(model))throw Error('缺少有效的本地 Codex 会话或模型');
  let discovery,rpc,stage="读取配置";
  try{
   discovery=createRpc(exe,root,[],spawn,Math.min(timeoutMs,20000),signal);const initial=await initialize(discovery,root);const names=Object.keys(initial.mcp_servers||{});
@@ -129,7 +130,7 @@ async function compactThread(exe,{root,sessionId,model,spawn=cp.spawn,timeoutMs=
   });
   try{
    stage="恢复原生会话";const resumed=await rpc.request('thread/resume',{threadId:sessionId,cwd:root,model,modelProvider:'openai',sandbox:'read-only',approvalPolicy:'never',excludeTurns:true});
-   if(resumed?.thread?.id!==sessionId||resumed.modelProvider!=='openai'||resumed.sandbox?.type!=='readOnly'||!resumed.cwd||path.resolve(resumed.cwd).toLowerCase()!==path.resolve(root).toLowerCase())throw Error('无法确认原生会话及只读安全策略');
+   if(resumed?.thread?.id!==sessionId||resumed.modelProvider!=='openai'||resumed.sandbox?.type!=='readOnly'||!resumed.cwd||core.pathKey(resumed.cwd)!==core.pathKey(root))throw Error('无法确认原生会话及只读安全策略');
    stage="原生压缩";requested=true;await rpc.request('thread/compact/start',{threadId:sessionId});
    return await done;
   }finally{clearTimeout(timer)}

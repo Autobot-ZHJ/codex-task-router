@@ -1,18 +1,24 @@
-# Codex Task Router 0.5.1（简体中文）
+# Codex Task Router 0.5.2（简体中文）
 
-适用于 Windows 的独立 VS Code 扩展，使用正式 OpenAI Codex CLI 执行任务并在本地自动选模。本项目非 OpenAI 或 Microsoft 官方产品。
+适用于 Windows 和 Linux 的独立 VS Code 扩展，使用正式 OpenAI Codex CLI 执行任务并在本地自动选模。本项目非 OpenAI 或 Microsoft 官方产品。
 
 [English](README.md) · [下载发布版本](https://github.com/Autobot-ZHJ/codex-task-router/releases)
 
 ## 下载及安装
 
-在 GitHub Release 下载中文版或英文版 VSIX。两个版本使用相同的扩展 ID，任选一个安装（可覆盖切换，原聊天历史保留）。
+从 [0.5.2 下载目录](https://github.com/Autobot-ZHJ/codex-task-router/tree/main/downloads/v0.5.2) 获取 VSIX 和 SHA-256 校验文件。两个语言版本共用扩展 ID，任选一个安装即可。
 
 1. 安装 VS Code、Python 3、[官方 Codex CLI](https://github.com/openai/codex)，如需 Git 功能请安装 Git。
 2. 使用自己的账号登录 Codex，确认 CLI 正常并有可用模型权限，不共享账号或密钥。
 3. VS Code 命令面板运行「Extensions: Install from VSIX...」，选择 VSIX 并重载窗口。
-4. 设置 `codexTaskRouter.pythonPath` 为本机 Python 可执行文件（默认 python）；`codexTaskRouter.codexPath` 为原生 Windows codex.exe 的绝对路径（不是 cmd 脚本）。未设置时默认查找用户目录内 AgentCliRender 安装路径，普通安装请显式配置。
+4. Windows 下设置 `codexTaskRouter.pythonPath` 为本机 Python 可执行文件（默认 python）；`codexTaskRouter.codexPath` 为原生 Windows codex.exe 的绝对路径（不是 cmd 脚本）。未设置时默认查找用户目录内 AgentCliRender 安装路径，普通安装请显式配置。
 5. 打开可信测试文件夹，点击「Codex 路由」或运行「Codex Router: 打开自动选模面板」。输入指令、预览选模、先使用只读模式执行。Ctrl+Enter 快速执行。
+
+## Linux 安装
+
+安装 Git、Python 3 和官方 Codex CLI，以普通用户运行 `codex login`。在桌面版 VS Code 中安装一个语言版本的 VSIX。两个版本均已在 WSL 2 的 Ubuntu 26.04.1 下通过激活、面板及日志测试。尚未验证 Linux CLI 登录和真实模型调用。
+
+默认使用 `python3`。若未自动发现 Codex，请在用户设置中将 `codexTaskRouter.codexPath` 设为 `command -v codex` 返回的可执行文件绝对路径。Codex 和可选的 RTK、Node 依次从 `~/.local/bin`、`/usr/local/bin` 和 `/usr/bin` 查找。可选 Context Mode 使用 `~/.local/share/ContextMode/node_modules/context-mode/server.mjs`。绝对路径区分大小写，含空格或标点时请加引号，建议先用只读模式。
 
 ## 功能
 - 本地规则自动选模与手动选模；推理强度独立控制（轻度、中、高、极高）。

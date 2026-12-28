@@ -21,8 +21,8 @@ function safeCall(name,args){
 }
 function run(){
  const [server,cache]=process.argv.slice(2),home=path.join(os.homedir(),'.codex','task-router-token-cache');
- const approvedServer=path.join(os.homedir(),'AppData','Local','Programs','ContextMode','node_modules','context-mode','server.mjs');
- if(!path.isAbsolute(server)||path.resolve(server).toLowerCase()!==path.resolve(approvedServer).toLowerCase()||!path.isAbsolute(cache)||!core.containsPath(home,cache)||path.resolve(home)===path.resolve(cache)||!(/^[0-9a-f-]{36}_[0-9a-f]{24}$/i.test(path.basename(cache))))throw Error('Invalid context-mode installation/cache');
+ const approvedServer=require('./platform').server;
+ if(!path.isAbsolute(server)||core.pathKey(server)!==core.pathKey(approvedServer)||!path.isAbsolute(cache)||!core.containsPath(home,cache)||path.resolve(home)===path.resolve(cache)||!(/^[0-9a-f-]{36}_[0-9a-f]{24}$/i.test(path.basename(cache))))throw Error('Invalid context-mode installation/cache');
  fs.mkdirSync(home,{recursive:true});fs.mkdirSync(cache,{recursive:true});
  const realHome=fs.realpathSync(home),realCache=fs.realpathSync(cache);if(!core.containsPath(realHome,realCache)||path.resolve(realHome)===path.resolve(realCache))throw Error('Unsafe cache path');
  const child=cp.spawn(process.execPath,[server,'--agent','codex'],{cwd:realCache,env:{...core.safeEnv(),CONTEXT_MODE_DATA_DIR:realCache},windowsHide:true,shell:false,stdio:['pipe','pipe','pipe']});

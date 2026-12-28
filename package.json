@@ -2,7 +2,7 @@
   "name": "codex-task-router",
   "displayName": "Codex Task Router — 自动选模",
   "description": "Local difficulty routing for OpenAI Codex with explicit workspace write approval.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "publisher": "local-engineering",
   "engines": {
     "vscode": "^1.90.0"
@@ -65,13 +65,13 @@
       "properties": {
         "codexTaskRouter.pythonPath": {
           "type": "string",
-          "default": "python",
-          "description": "本地 Python 3 路径"
+          "default": "",
+          "description": "Python 3 路径（Linux 默认 python3，Windows 默认 python）"
         },
         "codexTaskRouter.codexPath": {
           "type": "string",
           "default": "",
-          "description": "Codex 原生 codex.exe 的绝对路径（为空时使用现有 AgentCliRender 安装）。"
+          "description": "Codex CLI 绝对路径（Linux 使用 codex，Windows 使用 codex.exe）"
         }
       }
     }

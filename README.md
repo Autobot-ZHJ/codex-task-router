@@ -1,12 +1,12 @@
-# Codex Task Router 0.5.1
+# Codex Task Router 0.5.2
 
-An independent Windows VS Code extension for task-based routing to the official OpenAI Codex CLI. This project is **not affiliated with or endorsed by OpenAI or Microsoft**.
+An independent Windows and Linux VS Code extension for task-based routing to the official OpenAI Codex CLI. This project is **not affiliated with or endorsed by OpenAI or Microsoft**.
 
 [简体中文说明](README.zh-CN.md) · [Download releases](https://github.com/Autobot-ZHJ/codex-task-router/releases)
 
 ## Downloads
 
-Choose the English or Simplified Chinese VSIX from the GitHub release. Both variants have the same extension ID; install only one at a time. Your existing chats can be retained when switching.
+Choose one VSIX from [0.5.2 downloads and SHA-256 checksums](https://github.com/Autobot-ZHJ/codex-task-router/tree/main/downloads/v0.5.2). Both languages share the same extension ID.
 
 ## Features
 
@@ -16,6 +16,12 @@ Choose the English or Simplified Chinese VSIX from the GitHub release. Both vari
 - Native Codex context usage and manual compaction; automatic compaction status when detected. Local chat history is retained. Cross-folder sessions cannot be manually compacted.
 - Read-only by default; explicit approval for Git, non-Git and scoped cross-folder edits. Dirty Git worktrees are supported; existing changes are never automatically stashed, reset, staged or committed.
 - Optional RTK and restricted Context Mode text indexing/search, enabled by default. Tools are detected locally; no new provider or paid API service is required.
+
+## Linux setup
+
+Install Git, Python 3 and the official Codex CLI, then run `codex login` as your normal user. Install one VSIX in desktop VS Code. Both variants passed activation, panel and log tests on Ubuntu 26.04.1 under WSL 2. Linux CLI authentication and live model calls remain untested.
+
+Python defaults to `python3`. Set `codexTaskRouter.codexPath` in User Settings to the absolute executable path reported by `command -v codex` if auto-detection fails. Codex and optional RTK and Node are checked in `~/.local/bin`, `/usr/local/bin` and `/usr/bin`. Optional Context Mode uses `~/.local/share/ContextMode/node_modules/context-mode/server.mjs`. Use case-sensitive absolute paths and quote paths containing spaces or punctuation. Start in read-only mode.
 
 ## Setup (Windows x64)
 

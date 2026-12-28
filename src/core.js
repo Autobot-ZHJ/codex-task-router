@@ -17,10 +17,12 @@ function validateExtraDirs(root,dirs){
 }
 // Only parse literal local absolute paths from the current user instruction.
 // A path with spaces or punctuation must be quoted.
-function extractAbsolutePaths(text){
+function extractAbsolutePaths(text,platform=process.platform){
  if(typeof text!=='string')return [];
- const re=/["'\x60“”‘’]([A-Za-z]:[\\/][^"'\x60“”‘’\r\n]+)["'\x60“”‘’]|([A-Za-z]:[\\/][^\s"'\x60<>|,;:，。；：？！、（）()\[\]{}“”‘’]*)/g;
- return [...new Set(Array.from(text.matchAll(re),m=>m[1]||m[2]))];
+ const re=platform==='linux'
+  ? /["'\x60\u201c\u2018](\/(?!\/)[^"'\x60\u201d\u2019\r\n]*)["'\x60\u201d\u2019]|(?:^|[\s(=\uff0c\u3002\uff1b\uff1a])(?:\/(?!\/))([^\s"'\x60<>|,;:\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001()\[\]{}\u201c\u201d\u2018\u2019]+|(?=\s|$))/gu
+  : /["'\x60“”‘’]([A-Za-z]:[\\/][^"'\x60“”‘’\r\n]+)["'\x60“”‘’]|([A-Za-z]:[\\/][^\s"'\x60<>|,;:，。；：？！、（）()\[\]{}“”‘’]*)/g;
+ return [...new Set(Array.from(text.matchAll(re),m=>m[1]||(platform==='linux'?'/'+m[2]:m[2])))];
 }
 function args(route,mode,root,useConfig=false,extraDirs=[],saverSpec=null){
  if(!route || !Object.hasOwn(MODELS,route.level)||MODELS[route.level][0]!==route.model||!EFFORTS.includes(route.effort))throw Error('模型或推理强度不在 OpenAI 白名单');
@@ -53,4 +55,4 @@ function chatArgs(route,mode,root,useConfig=false,sessionId=null,extraDirs=[],sa
  if(sessionId){a.pop();a.push('resume',sessionId,'-');}
  return a;
 }
-module.exports={args,chatArgs,safeEnv,jsonLines,outcome,validateExtraDirs,containsPath,extractAbsolutePaths};
+module.exports={pathKey,args,chatArgs,safeEnv,jsonLines,outcome,validateExtraDirs,containsPath,extractAbsolutePaths};

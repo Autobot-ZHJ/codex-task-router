@@ -1,6 +1,6 @@
 # Development / 开发维护
 
-Windows x64 with Node.js (24 recommended), Python 3 and VS Code. Use your own official Codex CLI login for actual inference; the unit tests are local and do not call a model.
+Linux or Windows x64 with Node.js (24 recommended), Python 3 and VS Code. Use your own official Codex CLI login for actual inference; the unit tests are local and do not call a model.
 
 ## Source layout
 - `tests/`: Python, Node and VS Code activation tests.
@@ -12,7 +12,7 @@ Windows x64 with Node.js (24 recommended), Python 3 and VS Code. Use your own of
 - `dist/`: local output (ignored).
 
 ## Build and test
-From the repository root (use the installed Python/Node executable if not on PATH):
+On Linux use `python3` for the Python commands below. From the repository root (use the installed Python/Node executable if not on PATH):
 
 ```powershell
 python -m unittest discover -s tests

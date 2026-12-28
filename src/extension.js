@@ -1,4 +1,5 @@
 'use strict';
+const platform=require('./platform');
 const vscode=require('vscode');
 const path=require('node:path'),os=require('node:os'),fs=require('node:fs'),crypto=require('node:crypto');
 const cp=require('node:child_process');
@@ -9,12 +10,12 @@ const {summarizeRuns,quotaDecision}=require('./analytics');
 const markdown=require('./markdown');
 const ctx=require('./context');
 const tokenSaver=require('./token-saver');
-const DEFAULT_EXE=path.join(os.homedir(),'AppData','Local','Programs','AgentCliRender','node_modules','@openai','codex','node_modules','@openai','codex-win32-x64','vendor','x86_64-pc-windows-msvc','bin','codex.exe');
+const DEFAULT_EXE=platform.linux?platform.linuxTool("codex"):path.join(os.homedir(),'AppData','Local','Programs','AgentCliRender','node_modules','@openai','codex','node_modules','@openai','codex-win32-x64','vendor','x86_64-pc-windows-msvc','bin','codex.exe');
 function exec(file,args,options){return new Promise((resolve,reject)=>cp.execFile(file,args,{windowsHide:true,maxBuffer:1024*1024,...options},(err,stdout,stderr)=>err?reject(Error(String(stderr||err.message).trim())):resolve(stdout)));}
 function setting(key){return vscode.workspace.getConfiguration('codexTaskRouter').get(key);}
 function classify(prompt,override,context,effortOverride){
  return new Promise((resolve,reject)=>{
-  const p=cp.spawn(setting('pythonPath'),[path.join(__dirname,'router.py')],{windowsHide:true,shell:false,env:core.safeEnv()});
+  const p=cp.spawn(setting('pythonPath')||(platform.linux?'python3':'python'),[path.join(__dirname,'router.py')],{windowsHide:true,shell:false,env:core.safeEnv()});
   let out='',err='';p.stdout.setEncoding('utf8').on('data',c=>out+=c);p.stderr.setEncoding('utf8').on('data',c=>err+=c);
   p.on('error',reject);p.on('close',code=>{if(code!==0)return reject(Error(err||'分类失败'));try{resolve(JSON.parse(out))}catch(e){reject(e)}});
   p.stdin.on('error',reject);p.stdin.end(JSON.stringify({prompt,override,context,effortOverride}),'utf8');
@@ -54,7 +55,7 @@ async function checkFolderWrite(root){
 }
 async function checkWrite(root){
  let gitRoot;try{gitRoot=(await gitTopLevel(root)).trim();}catch(e){if(isNotGitRepo(e))throw Error('当前工作区不是 Git 仓库。请选择“读写普通工作区（非 Git）”，或打开 Git 仓库根目录。');throw e;}
- if(fs.realpathSync(gitRoot).toLowerCase()!==fs.realpathSync(root).toLowerCase())throw Error('修改模式要求打开 Git 仓库根目录');
+ if(canonical(gitRoot)!==canonical(root))throw Error('修改模式要求打开 Git 仓库根目录');
  if(vscode.workspace.textDocuments.some(d=>d.isDirty))throw Error('请先保存编辑器中的修改');
  const status=await exec('git',['--no-optional-locks','status','--porcelain=v1','--untracked-files=normal'],{cwd:root});
 
@@ -73,7 +74,7 @@ function describeScope(scope){
 }
 function validateLocalScope(dir){
  const real=fs.realpathSync(dir);
- if(!fs.statSync(real).isDirectory()||core.containsPath(real,os.homedir())||
+ if((platform.linux&&platform.protectedDir(real))||!fs.statSync(real).isDirectory()||core.containsPath(real,os.homedir())||
     (process.env.SystemRoot&&(core.containsPath(real,process.env.SystemRoot)||core.containsPath(process.env.SystemRoot,real)))||
     ['.ssh','.gnupg','.codex'].some(name=>core.containsPath(path.join(os.homedir(),name),real)||core.containsPath(real,path.join(os.homedir(),name))))throw Error('请选择具体工程目录，不允许整个磁盘、用户主目录、系统目录或凭据目录');
  return real;
@@ -144,7 +145,7 @@ class Panel {
   const c=this.chats.active;if(!this.contextView(c).canCompact){vscode.window.showWarningMessage('当前对话尚无可继续的原生会话，或权限已切换。');return;}
   const model=c.runs.at(-1)?.model||c.messages.filter(m=>m.role==='assistant'&&m.model).at(-1)?.model;
   const exe=vscode.workspace.getConfiguration('codexTaskRouter').inspect('codexPath')?.globalValue||DEFAULT_EXE;
-  if(!model||!path.isAbsolute(exe)||!fs.existsSync(exe)||path.extname(exe).toLowerCase()!=='.exe'||!c.root||!fs.existsSync(c.root)||canonical(c.root)!==c.root){vscode.window.showErrorMessage('无法确认该对话的原生 Codex 会话、模型或工作目录');return;}
+  if(!model||!platform.executable(exe)||!c.root||!fs.existsSync(c.root)||canonical(c.root)!==c.root){vscode.window.showErrorMessage('无法确认该对话的原生 Codex 会话、模型或工作目录');return;}
   this.busy=true;this.cancelled=false;this.compactionAbort=new AbortController();this.setPhase('compacting');this.post('busy',true);
   const sessionId=c.sessionId;
   const prior=this.contextView(c);
@@ -201,7 +202,7 @@ class Panel {
    // Never auto-launch a binary provided by the opened project.
    const globalPath=vscode.workspace.getConfiguration('codexTaskRouter').inspect('codexPath')?.globalValue;
    const exe=globalPath||DEFAULT_EXE;
-   if(!fs.existsSync(exe))throw Error('Codex CLI unavailable');
+   if(!platform.executable(exe))throw Error('Codex CLI unavailable');
    this.quotaData=await readQuota(exe,{cwd:__dirname});
    this.quotaState={state:'ready',data:this.quotaData};
   }catch{
@@ -297,7 +298,8 @@ class Panel {
    const root=workspace.uri.fsPath;const confirmedRoot=canonical(root);
    const useConfig=chat.useConfig;let extraDirs=[],writeApproval=null;
    const exe=setting('codexPath')||DEFAULT_EXE;
-   if(!path.isAbsolute(exe)||!fs.existsSync(exe)||path.extname(exe).toLowerCase()!=='.exe')throw Error('找不到原生 Codex CLI；请检查 codexTaskRouter.codexPath');
+   if(!platform.executable(exe))throw Error('找不到原生 Codex CLI；请检查 codexTaskRouter.codexPath');
+   if(platform.linux&&mode!=='read-only')validateLocalScope(root);
    if(mode==='workspace-write'){
     const beforeStatus=await checkWrite(root);
     const changes=beforeStatus.trim()?beforeStatus.trimEnd().split(/\r?\n/):[];

@@ -1,4 +1,5 @@
 'use strict';
+const platform=require('./platform');
 // Read-only account limit query via the official Codex app-server protocol.
 // No token extraction, no thread or model request, no credit redemption.
 const cp=require('node:child_process');
@@ -22,7 +23,7 @@ function normalizeQuota(result){
 }
 function readQuota(exe,{cwd=__dirname,timeoutMs=20000}={}){
  return new Promise((resolve,reject)=>{
-  if(typeof exe!=='string'||!path.isAbsolute(exe)||path.extname(exe).toLowerCase()!=='.exe')return reject(Error('Codex CLI unavailable'));
+  if(typeof exe!=='string'||!platform.executable(exe))return reject(Error('Codex CLI unavailable'));
   const child=cp.spawn(exe,['app-server','--listen','stdio://','-c','model_provider="openai"'],{cwd,env:core.safeEnv(),windowsHide:true,shell:false,stdio:['pipe','pipe','pipe']});
   let done=false,initialized=false;
   const timer=setTimeout(()=>finish(Error('Codex quota timeout')),timeoutMs);

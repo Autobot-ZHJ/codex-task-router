@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
 const {ChatStore,historyForFreshSession}=require('../src/chats');
 const ID='12345678-1234-1234-1234-123456789abc',NEXT='87654321-4321-4321-cba9-876543210abc';
-const root=fs.realpathSync(__dirname).toLowerCase();
+const root=require('../src/core').pathKey(fs.realpathSync(__dirname));
 function existing(mode='read-only',config=false){const s=new ChatStore(),id=s.active.id;s.bind(id,root,mode,config);s.begin(id,'prior marker 4821');s.attachSession(id,ID);s.add(id,'assistant','previous answer');return s}
 test('legacy bound chat changes draft permission but preserves previous session until execution',()=>{
  const a=existing(),raw=a.snapshot();delete raw.chats[0].sessionMode;delete raw.chats[0].sessionUseConfig;

@@ -289,9 +289,9 @@
     "打开执行日志": "Open execution log",
     "路由": "Router",
     "任务路由": "Task routing",
-    "本地 Python 3 路径": "Local Python 3 executable path",
-    "原生": "native",
-    "的绝对路径（为空时使用现有 AgentCliRender 安装）。": " absolute path (leave empty to use the AgentCliRender installation)."
+    "路径（Linux 默认 python3，Windows 默认 python）": "path (Linux default python3, Windows default python)",
+    "）": ")",
+    "绝对路径（Linux 使用 codex，Windows 使用": "absolute path (Linux uses codex, Windows uses"
   },
   "core.js": {
     "最多识别 12 个额外目录": "At most 12 additional folders are supported",
@@ -355,7 +355,7 @@
   "token-saver.js": {
     "节省模式：关闭；不要主动使用 Task Router 的 RTK 或受限 Context Mode。": "saving mode: OFF. Do not proactively use Task Router RTK or restricted Context Mode.",
     "节省模式：已启用。在原有权限和沙箱内执行，不得提升权限或访问无关文件。尽量定位相关函数，避免重复读取完整文件和长日志，回答准确简洁。": "saving mode: ON. Work within existing permissions and sandbox; do not elevate privileges or access unrelated files. Locate relevant functions, avoid repeatedly reading full files and long logs, and answer accurately and concisely.",
-    "对已允许的 git status/diff/log、代码搜索、测试和编译日志，优先使用本地 RTK 对应子命令（PowerShell：": "For already permitted git status/diff/log, code search, tests and build logs, prefer the appropriate local RTK subcommands (PowerShell: ",
+    "对已允许的 git status/diff/log、代码搜索、测试和编译日志，优先使用本地 RTK 对应子命令（": "For already permitted git status/diff/log, code search, tests and build logs, prefer the appropriate local RTK subcommands (",
     "等）。保留错误和必要上下文，压缩不足时用原始命令核对；失败不要改变沙箱权限。": " etc.). Keep errors and necessary context; verify with the original command if compression is insufficient. Do not change sandbox permissions on failure.",
     "本次可使用独立的": "This turn can use the independent ",
     "：": " : ",
