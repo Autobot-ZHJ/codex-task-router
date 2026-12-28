@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
-const file=path.join(__dirname,'extension.js'),local=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file);
 function setupPanel(){
  const tabs=[],posts=[],mock={exports:{}},vscode={ViewColumn:{Active:1},window:{createWebviewPanel(){let close;const p={closed:false,webview:{postMessage(){},onDidReceiveMessage(){}},onDidDispose(fn){close=fn},reveal(){},dispose(){this.closed=true;close?.()}};tabs.push(p);return p}}};
  vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.Panel=Panel;module.exports.html=html;', {require:id=>id==='vscode'?vscode:local(id),module:mock,exports:mock.exports,__dirname});

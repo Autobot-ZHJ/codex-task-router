@@ -15,7 +15,7 @@
     "onCommand:codexTaskRouter.open",
     "onCommand:codexTaskRouter.log"
   ],
-  "main": "./extension.js",
+  "main": "./src/extension.js",
   "extensionKind": [
     "workspace"
   ],
@@ -47,7 +47,7 @@
         {
           "id": "codexTaskRouter",
           "title": "Codex 路由",
-          "icon": "icon.svg"
+          "icon": "assets/icon.svg"
         }
       ]
     },
@@ -81,7 +81,7 @@
     "url": "https://github.com/Autobot-ZHJ/codex-task-router.git"
   },
   "scripts": {
-    "test": "node --test chats.test.js context-ui.test.js context.test.js core.test.js effort-ui.test.js effort.test.js execution-log.test.js folder-write.test.js multi-write.test.js optimization-ui.test.js optimization.test.js panel.test.js permission.test.js quota.test.js reader-toggle.test.js reader-ui.test.js token-saver.test.js unified-chat-ui.test.js usability.test.js write-confirm.test.js",
-    "package": "python package_vsix.py"
+    "test": "node --test \"tests/*.test.js\"",
+    "package": "python scripts/package_vsix.py"
   }
 }

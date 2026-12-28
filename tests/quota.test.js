@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {normalizeQuota}=require('./quota');
+const {normalizeQuota}=require('../src/quota');
 const win=(usedPercent,windowDurationMins,resetsAt=1798223560)=>({usedPercent,windowDurationMins,resetsAt});
 test('actual primary and secondary remaining windows',()=>{
  const data=normalizeQuota({rateLimits:{limitId:'codex',planType:'plus',primary:win(1,300),secondary:win(34,10080)},accountId:'not-for-ui'});

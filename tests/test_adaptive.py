@@ -1,5 +1,5 @@
 import unittest
-from router import route
+from src.router import route
 class AdaptiveTests(unittest.TestCase):
     def test_multi_files(self):
         self.assertEqual(route('修改 a.py b.py c.py')['level'],'complex')

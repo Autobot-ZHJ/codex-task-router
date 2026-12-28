@@ -3,7 +3,10 @@
 Windows x64 with Node.js (24 recommended), Python 3 and VS Code. Use your own official Codex CLI login for actual inference; the unit tests are local and do not call a model.
 
 ## Source layout
-- Root: runtime source and tests; `extension.js` UI/controller, `router.py` rule classifier, `core.js` CLI arguments and safety boundaries, `chats.js` local chats, `context.js` native compaction, `token-saver.js` / `context-mode-bridge.js` optional restricted token-saving integration.
+- `tests/`: Python, Node and VS Code activation tests.
+- `assets/`: extension icon.
+- `scripts/`: bilingual VSIX packaging.
+- `src/`: runtime source; `extension.js` UI/controller, `router.py` rule classifier, `core.js` CLI arguments and safety boundaries, `chats.js` local chats, `context.js` native compaction, `token-saver.js` / `context-mode-bridge.js` optional restricted token-saving integration.
 - `localization/en-US.json`: exact-text English translations. Update this alongside Chinese UI strings. The build fails if an English translation is missing. Keep bilingual routing regexes and punctuation delimiters intact.
 - `downloads/`: versioned public VSIX downloads. Do not overwrite previously published packages.
 - `dist/`: local output (ignored).
@@ -12,9 +15,9 @@ Windows x64 with Node.js (24 recommended), Python 3 and VS Code. Use your own of
 From the repository root (use the installed Python/Node executable if not on PATH):
 
 ```powershell
-python -m unittest test_router.py test_adaptive.py test_effort.py
+python -m unittest discover -s tests
 npm test
-python package_vsix.py
+python scripts/package_vsix.py
 ```
 
 Both VSIX files and SHA256SUMS.txt are written under dist/. Use the VS Code Install from VSIX command in a clean test profile to validate activation. Both language variants share the same extension ID. Do not install both simultaneously; choosing another variant replaces the current one.

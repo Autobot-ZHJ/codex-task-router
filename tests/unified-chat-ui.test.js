@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
-const file=path.join(__dirname,'extension.js'),local=createRequire(file),m={exports:{}};
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file),m={exports:{}};
 vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;module.exports.readerHtml=readerHtml;module.exports.Panel=Panel;', {require:id=>id==='vscode'?{}:local(id),module:m,exports:m.exports,__dirname,clearTimeout,setTimeout});
 const rows=Array.from({length:10},(_,i)=>({role:['user','assistant','system'][i%3],text:'message '+i,model:'GPT',effort:'low'}));
 function setup(reader){

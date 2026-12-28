@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
-const ctx=require('./context');
+const ctx=require('../src/context');
 const ID='01a2ba46-a844-7413-b9df-29d64806f1cf';
 const usage=(used,window=258400)=>({last:{totalTokens:used},modelContextWindow:window});
 const event=(used,window=258400)=>({type:'event_msg',timestamp:'2026-12-28T01:32:06Z',payload:{type:'token_count',info:{total_token_usage:{total_tokens:999999},last_token_usage:{total_tokens:used},model_context_window:window}}});

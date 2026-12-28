@@ -1,5 +1,5 @@
 const test=require('node:test'), assert=require('node:assert/strict');
-const core=require('./core');
+const core=require('../src/core');
 const route={level:'quick',model:'gpt-6-luna',effort:'low'};
 test('readonly flags, direct OpenAI, no prompt interpolation',()=>{
  const a=core.args(route,'read-only','C:\\temp\\repo');

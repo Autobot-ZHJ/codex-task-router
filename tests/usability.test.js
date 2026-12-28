@@ -1,11 +1,11 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
-const {ChatStore}=require('./chats');
+const {ChatStore}=require('../src/chats');
 test('custom chat title is persistent and not overwritten on first prompt',()=>{
  const s=new ChatStore(),id=s.active.id;s.rename(id,'  My project  ');s.begin(id,'first prompt');
  assert.equal(new ChatStore(s.snapshot()).active.title,'My project');assert.throws(()=>s.rename(id,'  '));assert.throws(()=>s.rename(id,'x'.repeat(81)));
 });
-const file=path.join(__dirname,'extension.js'),local=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file);
 function load(vscode={}){const m={exports:{}};vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;module.exports.Panel=Panel;', {require:id=>id==='vscode'?vscode:local(id),module:m,exports:m.exports,__dirname,process,setTimeout,clearTimeout,setInterval,clearInterval});return m.exports;}
 test('rename and search use chat identity and preserve unsent draft',async()=>{
  let picked,items;const {Panel}=load({window:{showInputBox:async()=> 'Renamed',showQuickPick:async list=>{items=list;return list.find(x=>x.id===picked)}}});

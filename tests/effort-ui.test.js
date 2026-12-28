@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
 test('webview effort selection restores and sends independently from model',()=>{
- const file=path.join(__dirname,'extension.js'),local=createRequire(file),m={exports:{}};
+ const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file),m={exports:{}};
  vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;', {require:id=>id==='vscode'?{}:local(id),module:m,exports:m.exports,__dirname,process,clearTimeout,setTimeout});
  const html=m.exports.html('t'),script=html.match(/<script nonce="t">([\s\S]*?)<\/script>/)[1];for(const e of ['auto','low','medium','high','xhigh'])assert.ok(html.includes('value="'+e+'"'));
  class Element{constructor(){this.value='';this.children=[];this.textContent='';this.disabled=false;this.checked=false;}replaceChildren(){this.children=[]}appendChild(x){this.children.push(x)}setAttribute(){}}

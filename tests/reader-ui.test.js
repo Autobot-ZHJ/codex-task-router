@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
-const file=path.join(__dirname,'extension.js'),local=createRequire(file),m={exports:{}};
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file),m={exports:{}};
 vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.readerHtml=readerHtml;', {require:id=>id==='vscode'?{}:local(id),module:m,exports:m.exports,__dirname});
 const html=m.exports.readerHtml('test');
 const script=html.match(/<script nonce="test">([\s\S]*?)<\/script>/)[1];

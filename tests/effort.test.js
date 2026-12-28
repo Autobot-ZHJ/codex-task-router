@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const core=require('./core'),{ChatStore}=require('./chats'),{normalizeRun}=require('./analytics');
+const core=require('../src/core'),{ChatStore}=require('../src/chats'),{normalizeRun}=require('../src/analytics');
 test('all four efforts allowed independently for each verified model',()=>{for(const [level,model] of [['quick','gpt-6-luna'],['standard','gpt-6.2-sol'],['complex','gpt-6.3-astra']])for(const effort of ['low','medium','high','xhigh']){let a=core.args({level,model,effort},'read-only','C:\\demo');assert.ok(a.includes('model_reasoning_effort="'+effort+'"'));assert.ok(a.includes(model));}});
 test('resume passes manual effort and retains bounded sandbox',()=>{const route={level:'quick',model:'gpt-6-luna',effort:'xhigh'};const a=core.chatArgs(route,'read-only','C:\\demo',false,'12345678-1234-1234-1234-123456789abc');assert.ok(a.includes('model_reasoning_effort="xhigh"'));assert.ok(a.includes('read-only'));assert.ok(a.includes('resume'));});
 test('reject invalid or unsupported model effort',()=>{assert.throws(()=>core.args({level:'quick',model:'gpt-6-luna',effort:'max'},'read-only','C:\\demo'));assert.throws(()=>core.args({level:'quick',model:'other',effort:'low'},'read-only','C:\\demo'));});

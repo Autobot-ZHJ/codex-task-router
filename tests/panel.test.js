@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {createRequire}=require('node:module');
-const file=path.join(__dirname,'extension.js'),localRequire=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),localRequire=createRequire(file);
 function load(confirm='删除聊天'){
  const mock={exports:{}},vscode={window:{showWarningMessage:async()=>confirm}};
  vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.panel=Panel;module.exports.html=html;', {require:id=>id==='vscode'?vscode:localRequire(id),module:mock,exports:mock.exports,__dirname,clearInterval,setInterval,clearTimeout,setTimeout});

@@ -1,5 +1,5 @@
 import unittest
-from router import route
+from src.router import route
 class EffortTests(unittest.TestCase):
     def test_auto_levels(self):
         cases=[('解释函数','low'),('修复普通错误','medium'),('跨文件复杂重构','high'),('请做极其复杂的架构验证','xhigh')]

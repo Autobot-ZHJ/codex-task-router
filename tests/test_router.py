@@ -1,5 +1,5 @@
 import unittest
-from router import route
+from src.router import route
 
 class RoutingTests(unittest.TestCase):
     def test_quick(self):

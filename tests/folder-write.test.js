@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
-const core=require('./core'),{ChatStore}=require('./chats');
+const core=require('../src/core'),{ChatStore}=require('../src/chats');
 const route={level:'quick',model:'gpt-6-luna',effort:'low',reason:'local test'},ID='12345678-1234-1234-1234-123456789abc',ROOT=fs.realpathSync(__dirname).toLowerCase();
 test('ordinary folder mode keeps workspace sandbox, never approvals, no user config and skips only git repo requirement',()=>{
  const a=core.chatArgs(route,'folder-write',__dirname,false,null);
@@ -14,7 +14,7 @@ test('ordinary folder mode persists independently and isolates native session ac
  r.setDraft(id,{mode:'read-only',useConfig:false});r.bind(id,ROOT,'read-only',false);assert.equal(r.active.sessionId,null);
  assert.throws(()=>r.bind(id,ROOT,'read-only',true));assert.throws(()=>r.bind(id,ROOT+'-other','folder-write',false));
 });
-const file=path.join(__dirname,'extension.js'),local=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file);
 function load(vscode={},child){const m={exports:{}};vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;module.exports.Panel=Panel;', {require:id=>id==='vscode'?vscode:id==='node:child_process'&&child?child:local(id),module:m,exports:m.exports,__dirname,process,setTimeout,clearTimeout,setInterval,clearInterval});return m.exports;}
 function setup({repo='plain',approved=true,dirty=false,afterRepo=false}={}){
  const data={},s=new ChatStore();data['codexTaskRouter.chats.v1']=s.snapshot();

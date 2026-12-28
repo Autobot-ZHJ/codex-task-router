@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
-const {ChatStore}=require('./chats'),core=require('./core'),saver=require('./token-saver'),bridge=require('./context-mode-bridge');
+const {ChatStore}=require('../src/chats'),core=require('../src/core'),saver=require('../src/token-saver'),bridge=require('../src/context-mode-bridge');
 const ID='12345678-1234-1234-1234-123456789abc',root=path.resolve(__dirname),route={level:'quick',model:'gpt-6-luna',effort:'low'};
 test('token saver enabled by default, independent from permissions, persists manual off',()=>{
  const store=new ChatStore(),id=store.active.id;assert.equal(store.active.tokenSaving,true);store.setDraft(id,{mode:'read-only',tokenSaving:false});assert.equal(store.active.tokenSaving,false);assert.equal(new ChatStore(store.snapshot()).active.tokenSaving,false);
@@ -22,7 +22,7 @@ test('bridge exposes only in-memory-supplied text index and isolated search, den
 
 
 test('webview default checked, toggle remains independent of read-only and sends persisted choice',()=>{
- const vm=require('node:vm'),fs=require('node:fs'),{createRequire}=require('node:module'),file=path.join(__dirname,'extension.js'),local=createRequire(file),m={exports:{}};
+ const vm=require('node:vm'),fs=require('node:fs'),{createRequire}=require('node:module'),file=path.join(__dirname,'../src/extension.js'),local=createRequire(file),m={exports:{}};
  vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;', {require:id=>id==='vscode'?{}:local(id),module:m,exports:m.exports,__dirname,process,setTimeout,clearTimeout});
  const html=m.exports.html('t');assert.match(html,/<input id="token-saving" type="checkbox" checked>/);
  class El{constructor(){this.children=[];this.value='';this.textContent='';this.checked=false;this.disabled=false;this.hidden=false;this.scrollTop=0;this.scrollHeight=100;this.clientHeight=50;}replaceChildren(){this.children=[]}appendChild(x){this.children.push(x)}setAttribute(){}}

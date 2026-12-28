@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {ChatStore}=require('./chats');const core=require('./core');
+const {ChatStore}=require('../src/chats');const core=require('../src/core');
 const ID1='12345678-1234-1234-1234-123456789abc',ID2='87654321-4321-4321-4321-cba987654321';
 const route={level:'quick',model:'gpt-6-luna',effort:'low'};
 test('new chats isolate transcript, session and draft',()=>{

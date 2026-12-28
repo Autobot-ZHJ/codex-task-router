@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {createRequire}=require('node:module');
-const f=path.join(__dirname,'extension.js'),local=createRequire(f);
+const f=path.join(__dirname,'../src/extension.js'),local=createRequire(f);
 function load(){
  const tabs=[],mock={exports:{}},vscode={ViewColumn:{Active:1},window:{showWarningMessage:async()=>undefined,createWebviewPanel(type,title,col,opts){let close;const p={title,closed:false,webview:{html:'',messages:[],postMessage(m){this.messages.push(m)},onDidReceiveMessage(){}},onDidDispose(fn){close=fn},reveal(){},dispose(){this.closed=true;close?.()}};tabs.push(p);return p}}};
  vm.runInNewContext(fs.readFileSync(f,'utf8')+'\nmodule.exports.panel=Panel;module.exports.readerHtml=readerHtml;', {require:id=>id==='vscode'?vscode:local(id),module:mock,exports:mock.exports,__dirname,clearInterval,setInterval,clearTimeout,setTimeout});

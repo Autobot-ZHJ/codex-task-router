@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {ChatStore}=require('./chats');
-const {normalizeRun,summarizeRuns,quotaDecision}=require('./analytics');
-const {parseMarkdown,tokenizeCode}=require('./markdown');
+const {ChatStore}=require('../src/chats');
+const {normalizeRun,summarizeRuns,quotaDecision}=require('../src/analytics');
+const {parseMarkdown,tokenizeCode}=require('../src/markdown');
 test('actual tokens tracked without double-counting cache',()=>{const r=normalizeRun({model:'gpt-6-luna',level:'quick',outcome:'response',durationMs:1200,usage:{input_tokens:100,cached_input_tokens:40,output_tokens:20,reasoning_output_tokens:5}});assert.equal(r.input,100);assert.equal(r.cached,40);assert.equal(r.output,20);assert.equal(r.reasoning,5);const s=summarizeRuns([r]);assert.equal(s.totalTokens,120);assert.equal(s.responseCount,1);});
 test('missing usage is unknown and failed/cancelled distinct',()=>{const a=normalizeRun({model:'gpt-6-luna',level:'quick',outcome:'failure',durationMs:200}),b=normalizeRun({model:'gpt-6.2-sol',level:'standard',outcome:'cancelled',durationMs:100});assert.equal(a.input,null);const s=summarizeRuns([a,b]);assert.equal(s.knownUsageTurns,0);assert.equal(s.totalTokens,null);assert.equal(s.failureCount,1);assert.equal(s.cancelledCount,1);});
 test('prior history migration and per-chat stats persisted',()=>{const old=new ChatStore();const a=old.active.id;old.begin(a,'existing');const loaded=new ChatStore(old.snapshot());assert.equal(loaded.active.messages[0].text,'existing');assert.equal(loaded.active.runs.length,0);loaded.recordRun(a,{model:'gpt-6-luna',level:'quick',outcome:'response',durationMs:500,usage:{input_tokens:10,output_tokens:2}});const b=loaded.create().id;assert.equal(loaded.active.runs.length,0);const restored=new ChatStore(loaded.snapshot());restored.select(a);assert.equal(restored.view().active.stats.totalTokens,12);assert.equal(restored.active.runs.length,1);});

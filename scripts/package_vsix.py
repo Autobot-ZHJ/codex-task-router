@@ -4,14 +4,16 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from xml.sax.saxutils import escape
 import hashlib,json,re
 
-ROOT=Path(__file__).resolve().parent
-FILES=('package.json','extension.js','router.py','core.js','quota.js','chats.js','analytics.js','markdown.js','context.js','token-saver.js','context-mode-bridge.js','icon.svg','README.md')
+ROOT=Path(__file__).resolve().parent.parent
+FILES=('package.json','src/extension.js','src/router.py','src/core.js','src/quota.js','src/chats.js','src/analytics.js','src/markdown.js','src/context.js','src/token-saver.js','src/context-mode-bridge.js','assets/icon.svg','README.md')
 PAT=re.compile(r'[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+(?:[ A-Za-z0-9/·–-]+[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+)*')
 TYPES='<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="py" ContentType="text/plain"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>'
+
 def localized_content(name,lang,maps):
     if name=='README.md':
         return (ROOT/('README.zh-CN.md' if lang=='zh-CN' else 'README.md')).read_text(encoding='utf-8-sig')
     text=(ROOT/name).read_text(encoding='utf-8-sig')
+    name=Path(name).name
     if lang=='en-US' and name in maps:
         mapping=maps[name]
         def translate(match):

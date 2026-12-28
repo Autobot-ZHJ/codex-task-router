@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
-const file=path.join(__dirname,'extension.js'),local=createRequire(file),ID='01a2ba46-a844-7413-b9df-29d64806f1cf';
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file),ID='01a2ba46-a844-7413-b9df-29d64806f1cf';
 function load(){
  const posts=[],calls=[],state={usage:{used:12377,window:258400},compactedAt:null},data={},mockCtx={readContext:()=>({...state}),async compactThread(exe,o){calls.push(o);o.onProgress({type:'compacting'});state.usage={used:11736,window:258400};state.compactedAt=Date.now();o.onProgress({type:'usage',usage:state.usage});return {before:{used:12377,window:258400},after:state.usage}}};
  const vscode={window:{showWarningMessage(){},showErrorMessage(){}},workspace:{getConfiguration(){return {inspect(){return {globalValue:process.execPath}}}}}};

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
-const {ChatStore,historyForFreshSession}=require('./chats');
+const {ChatStore,historyForFreshSession}=require('../src/chats');
 const ID='12345678-1234-1234-1234-123456789abc',NEXT='87654321-4321-4321-cba9-876543210abc';
 const root=fs.realpathSync(__dirname).toLowerCase();
 function existing(mode='read-only',config=false){const s=new ChatStore(),id=s.active.id;s.bind(id,root,mode,config);s.begin(id,'prior marker 4821');s.attachSession(id,ID);s.add(id,'assistant','previous answer');return s}
@@ -24,7 +24,7 @@ test('fresh-session context is bounded, includes latest user/assistant history a
  const rows=[{role:'user',text:'big'.repeat(10000)},{role:'system',text:'DO_NOT_INCLUDE'},{role:'assistant',text:'prior answer'},{role:'user',text:'marker 4821'}];
  const s=historyForFreshSession(rows);assert.ok(s.includes('marker 4821'));assert.ok(s.includes('prior answer'));assert.ok(!s.includes('DO_NOT_INCLUDE'));assert.ok(s.length<=12000);assert.equal(historyForFreshSession([]),'');
 });
-const file=path.join(__dirname,'extension.js'),local=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file);
 function load(vscode={},child){const m={exports:{}};vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;module.exports.Panel=Panel;', {require:id=>id==='vscode'?vscode:id==='node:child_process'&&child?child:local(id),module:m,exports:m.exports,__dirname,process,setTimeout,clearTimeout,setInterval,clearInterval});return m.exports;}
 test('bound session enables permission dropdown when idle, locks while executing, clears MCP on read-only',()=>{
  const {html}=load(),script=html('t').match(/<script nonce="t">([\s\S]*?)<\/script>/)[1];

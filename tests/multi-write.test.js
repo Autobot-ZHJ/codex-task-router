@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
-const core=require('./core'),{ChatStore}=require('./chats');
+const core=require('../src/core'),{ChatStore}=require('../src/chats');
 const route={level:'quick',model:'gpt-6-luna',effort:'low',reason:'test'},ID='12345678-1234-1234-1234-123456789abc';
 const root=path.join(__dirname,'scope-main'),extra=path.join(__dirname,'scope-extra');
 test('multi-directory CLI uses only scoped workspace sandbox and explicit add-dir arguments',()=>{
@@ -14,7 +14,7 @@ test('ordinary mode persists optional config, and multi-directory sessions never
  const s=new ChatStore(),id=s.active.id;s.setDraft(id,{mode:'folder-write',useConfig:true});s.bind(id,root,'folder-write',true);s.attachSession(id,ID);let r=new ChatStore(s.snapshot());assert.equal(r.active.useConfig,true);assert.equal(r.active.sessionUseConfig,true);assert.equal(r.active.sessionId,ID);
  r.setDraft(id,{mode:'multi-write',useConfig:true});r.bind(id,root,'multi-write',true);assert.equal(r.active.sessionId,null);r.attachSession(id,ID);assert.equal(new ChatStore(r.snapshot()).active.sessionId,null);r.bind(id,root,'multi-write',true);assert.equal(r.active.sessionId,null);assert.throws(()=>r.bind(id,root,'read-only',true));
 });
-const file=path.join(__dirname,'extension.js'),local=createRequire(file);
+const file=path.join(__dirname,'../src/extension.js'),local=createRequire(file);
 function load(vscode={},child){const m={exports:{}};vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.html=html;module.exports.Panel=Panel;', {require:id=>id==='vscode'?vscode:id==='node:child_process'&&child?child:local(id),module:m,exports:m.exports,__dirname,process,setTimeout,clearTimeout,setInterval,clearInterval});return m.exports;}
 function setup(t,{approved=true,broad=false,dirtyGit=false,openedExtra=false,gitSubfolder=false,emptyWorkspace=false,dirtyPrimary=false,afterChange=false,unsaved=false}={}){
  const base=fs.mkdtempSync(path.join(os.tmpdir(),'router-scope-')),main=path.join(base,'main'),other=path.join(base,'other');fs.mkdirSync(main);fs.mkdirSync(other);const sub=path.join(other,'sub');fs.mkdirSync(sub);t.after(()=>{fs.rmdirSync(sub);fs.rmdirSync(main);fs.rmdirSync(other);fs.rmdirSync(base)});
